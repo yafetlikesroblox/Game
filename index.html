@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First-Person Game Demo</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #87CEEB;
+        }
+        canvas {
+            display: block;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body>
+    <h1>Click anywhere to start</h1>
+
+    <script>
+        // Import the Three.js library
+        const script = document.createElement('script');
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+        document.body.appendChild(script);
+
+        // Once the Three.js script is loaded, initialize the game
+        script.onload = () => {
+            // Scene, camera, and renderer
+            let scene, camera, renderer, clock, controls;
+
+            // Create the scene
+            scene = new THREE.Scene();
+
+            // Create the camera with perspective
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            // Create the WebGL renderer and set the size
+            renderer = new THREE.WebGLRenderer();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
+
+            // Add a cube to the scene
+            const geometry = new THREE.BoxGeometry();
+            const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
+            cube.position.z = -5;
+
+            // Set the camera's initial position
+            camera.position.z = 5;
+
+            // Controls (optional: allows you to control the camera view)
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+            // Game logic: Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Simple cube rotation for demonstration
+                cube.rotation.x += 0.01;
+                cube.rotation.y += 0.01;
+
+                // Render the scene from the camera perspective
+                renderer.render(scene, camera);
+            }
+
+            // Event listener to start the game on click
+            document.body.addEventListener('click', () => {
+                document.querySelector('h1').style.display = 'none'; // Hide the title
+                animate(); // Start the animation loop
+            });
+
+            // Move the cube with arrow keys
+            document.addEventListener('keydown', (event) => {
+                switch (event.key) {
+                    case 'ArrowUp':
+                        cube.position.y += 0.1; // Move up
+                        break;
+                    case 'ArrowDown':
+                        cube.position.y -= 0.1; // Move down
+                        break;
+                    case 'ArrowLeft':
+                        cube.position.x -= 0.1; // Move left
+                        break;
+                    case 'ArrowRight':
+                        cube.position.x += 0.1; // Move right
+                        break;
+                }
+            });
+
+            // Window resize handler to adjust the camera aspect ratio and renderer size
+            window.addEventListener('resize', () => {
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+            });
+        };
+    </script>
+
+    <!-- Add the OrbitControls script from the CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/controls/OrbitControls.min.js"></script>
+</body>
+</html>
